@@ -1,0 +1,59 @@
+package com.milkapp.servlet;
+
+import com.milkapp.dao.CustomerDAO;
+import com.milkapp.dao.MilkCollectionDAO;
+import com.milkapp.model.Customer;
+import com.milkapp.model.MilkCollection;
+import com.milkapp.util.HtmlPage;
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.*;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.sql.SQLException;
+import java.time.YearMonth;
+import java.util.List;
+
+@WebServlet("/customer/history")
+public class CustomerHistoryServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        resp.setContentType("text/html;charset=UTF-8");
+        HttpSession session = req.getSession(false);
+        Integer customerId = (session != null) ? (Integer) session.getAttribute("customerId") : null;
+        if (customerId == null) {
+            resp.sendRedirect(req.getContextPath() + "/index.html");
+            return;
+        }
+        String monthParam = req.getParameter("month");
+        try {
+            PrintWriter out = resp.getWriter();
+            out.println(HtmlPage.header("My Bills", "My Bills", "CUSTOMER"));
+            YearMonth month = (monthParam != null && !monthParam.isEmpty()) ? YearMonth.parse(monthParam) : YearMonth.now();
+
+            Customer c = new CustomerDAO().findById(customerId);
+            MilkCollectionDAO mcDao = new MilkCollectionDAO();
+            List<MilkCollection> entries = mcDao.findByCustomerAndMonth(customerId, month);
+            double total = mcDao.sumAmountByCustomerAndMonth(customerId, month);
+
+            out.println("<h1>My Bill" + (c != null ? " - " + HtmlPage.escape(c.getName()) : "") + "</h1>");
+            out.println("<form method='get' class='inline-form'>");
+            out.println("<input type='month' name='month' value='" + month + "'>");
+            out.println("<button type='submit'>View</button>");
+            out.println("</form>");
+            out.println("<h2>" + month + "</h2>");
+            out.println("<table class='data-table'><tr><th>Date</th><th>Shift</th><th>Qty (L)</th><th>Fat %</th><th>Rate</th><th>Amount</th></tr>");
+            for (MilkCollection mc : entries) {
+                out.println("<tr><td>" + mc.getEntryDate() + "</td><td>" + mc.getShift() + "</td><td>" +
+                        mc.getMilkQty() + "</td><td>" + mc.getFat() + "</td><td>" + mc.getRate() + "</td><td>" +
+                        mc.getAmount() + "</td></tr>");
+            }
+            out.println("</table>");
+            out.println("<div class='card'><strong>Total Payable: " + total + "</strong></div>");
+            out.println(HtmlPage.footer());
+        } catch (SQLException e) {
+            throw new ServletException(e);
+        }
+    }
+}

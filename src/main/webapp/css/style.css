@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #f4f7f6; color: #1f2d27; }
+
+.navbar { display: flex; justify-content: space-between; align-items: center; background: #1b5e4f; color: #fff; padding: 14px 28px; }
+.navbar .brand { font-size: 18px; font-weight: 600; }
+.nav-links { display: flex; gap: 16px; }
+.nav-link { color: #e8f3ef; text-decoration: none; padding: 6px 10px; border-radius: 4px; }
+.nav-link:hover { background: rgba(255,255,255,0.15); }
+.nav-link.active { background: #ffffff; color: #1b5e4f; font-weight: 600; }
+
+.container { max-width: 1000px; margin: 24px auto; padding: 0 20px 40px; }
+h1 { color: #1b5e4f; }
+h2 { color: #2f4a3e; margin-top: 28px; }
+
+.card { background: #fff; border: 1px solid #dde5e2; border-radius: 8px; padding: 16px 20px; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+
+.inline-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.inline-form input, .inline-form select { padding: 8px 10px; border: 1px solid #c7d3ce; border-radius: 4px; }
+.inline-form button, button { background: #1b5e4f; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
+.inline-form button:hover, button:hover { background: #164a3f; }
+
+.data-table { width: 100%; border-collapse: collapse; margin: 14px 0; background: #fff; }
+.data-table th, .data-table td { border: 1px solid #dde5e2; padding: 8px 12px; text-align: left; }
+.data-table th { background: #eef5f2; color: #1b5e4f; }
+.data-table tr:nth-child(even) { background: #fafcfb; }
+
+.login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1b5e4f, #2f7a63); }
+.login-box { background: #fff; padding: 40px; border-radius: 10px; width: 360px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; }
+.login-box h1 { font-size: 20px; margin-bottom: 4px; }
+.login-box .subtitle { color: #667; margin-bottom: 20px; }
+.login-box form { display: flex; flex-direction: column; gap: 12px; }
+.login-box input { padding: 10px; border: 1px solid #c7d3ce; border-radius: 5px; }
+.login-box button { padding: 10px; font-weight: 600; }
+.error-msg { color: #c0392b; margin-top: 14px; }

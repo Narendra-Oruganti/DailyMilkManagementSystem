@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Milk Collection System - Login</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="login-wrapper">
+  <div class="login-box">
+    <h1>Milk Collection &amp; Payment Management</h1>
+    <p class="subtitle">Sign in to continue</p>
+    <form method="post" action="LoginServlet">
+      <input type="text" name="username" placeholder="Username" required autofocus>
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+    <p id="errorMsg" class="error-msg" style="display:none;">Invalid username or password.</p>
+  </div>
+</div>
+<script>
+  if (window.location.search.indexOf('error=1') !== -1) {
+    document.getElementById('errorMsg').style.display = 'block';
+  }
+</script>
+</body>
+</html>

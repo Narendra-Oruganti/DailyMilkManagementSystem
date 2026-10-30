@@ -1,0 +1,44 @@
+package com.milkapp.dao;
+
+import com.milkapp.model.User;
+import java.sql.*;
+
+public class UserDAO {
+
+    public User findByUsername(String username) throws SQLException {
+        String sql = "SELECT id, username, password_hash, role, customer_id FROM users WHERE username = ?";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, username);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    User u = new User();
+                    u.setId(rs.getInt("id"));
+                    u.setUsername(rs.getString("username"));
+                    u.setPasswordHash(rs.getString("password_hash"));
+                    u.setRole(rs.getString("role"));
+                    int customerId = rs.getInt("customer_id");
+                    u.setCustomerId(rs.wasNull() ? null : customerId);
+                    return u;
+                }
+            }
+        }
+        return null;
+    }
+
+    public void insert(User u) throws SQLException {
+        String sql = "INSERT INTO users (username, password_hash, role, customer_id) VALUES (?, ?, ?, ?)";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, u.getUsername());
+            ps.setString(2, u.getPasswordHash());
+            ps.setString(3, u.getRole());
+            if (u.getCustomerId() != null) {
+                ps.setInt(4, u.getCustomerId());
+            } else {
+                ps.setNull(4, Types.INTEGER);
+            }
+            ps.executeUpdate();
+        }
+    }
+}
