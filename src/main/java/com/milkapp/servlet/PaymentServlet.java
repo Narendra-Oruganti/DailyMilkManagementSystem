@@ -40,7 +40,7 @@ public class PaymentServlet extends HttpServlet {
             out.println("<label>Method</label><select name='method' required><option value='CASH'>Cash</option><option value='UPI'>UPI</option><option value='BANK_TRANSFER'>Bank transfer</option></select>");
             out.println("<label>Reference / note</label><input type='text' name='note' maxlength='255'><button type='submit'>Save payment</button></form>");
             out.println("<h2>Recent Payments</h2><table class='data-table'><tr><th>Receipt #</th><th>Customer</th><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr>");
-            for (String[] row : new PaymentDAO().findRecent(100)) out.println("<tr><td>" + row[0] + "</td><td>" + HtmlPage.escape(row[1]) + "</td><td>" + row[2] + "</td><td>" + row[3] + "</td><td>" + row[4] + "</td><td>" + HtmlPage.escape(row[5]) + "</td></tr>");
+            for (String[] row : new PaymentDAO().findRecent(100)) out.println("<tr><td><a href='" + req.getContextPath() + "/admin/payment-receipt?id=" + row[0] + "'>" + row[0] + "</a></td><td>" + HtmlPage.escape(row[1]) + "</td><td>" + row[2] + "</td><td>" + row[3] + "</td><td>" + row[4] + "</td><td>" + HtmlPage.escape(row[5]) + "</td></tr>");
             out.println("</table>");
             out.println(HtmlPage.footer());
         } catch (SQLException e) { throw new ServletException("Unable to load payment screen", e); }
