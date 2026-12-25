@@ -46,6 +46,22 @@ public class UserDAO {
         }
     }
 
+    public User findByCustomerId(int customerId) throws SQLException {
+        String sql = "SELECT id, username, password_hash, role, customer_id FROM users WHERE customer_id = ? AND role = 'CUSTOMER'";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, customerId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) { User u = new User(); u.setId(rs.getInt("id")); u.setUsername(rs.getString("username")); u.setPasswordHash(rs.getString("password_hash")); u.setRole(rs.getString("role")); u.setCustomerId(rs.getInt("customer_id")); return u; }
+            }
+        }
+        return null;
+    }
+
+    public boolean updateCustomerPassword(int customerId, String passwordHash) throws SQLException {
+        String sql = "UPDATE users SET password_hash = ? WHERE customer_id = ? AND role = 'CUSTOMER'";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) { ps.setString(1, passwordHash); ps.setInt(2, customerId); return ps.executeUpdate() == 1; }
+    }
+
     public void insert(User u) throws SQLException {
         String sql = "INSERT INTO users (username, password_hash, role, customer_id) VALUES (?, ?, ?, ?)";
         try (Connection con = DBConnection.getConnection();
