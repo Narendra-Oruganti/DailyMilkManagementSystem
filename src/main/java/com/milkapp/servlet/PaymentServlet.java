@@ -65,15 +65,18 @@ public class PaymentServlet extends HttpServlet {
         } catch (RuntimeException ex) {
             resp.sendRedirect(req.getContextPath() + "/admin/payments?status=invalid"); return;
         }
+        String note = req.getParameter("note");
+        if (note != null) note = note.trim();
         if (customerId <= 0 || amount.scale() > 2 || amount.compareTo(BigDecimal.ZERO) <= 0 || amount.precision() > 10
-                || date.isAfter(LocalDate.now()) || !("CASH".equals(method) || "UPI".equals(method) || "BANK_TRANSFER".equals(method))) {
+                || date.isAfter(LocalDate.now()) || !("CASH".equals(method) || "UPI".equals(method) || "BANK_TRANSFER".equals(method))
+                || (note != null && note.length() > 255)) {
             resp.sendRedirect(req.getContextPath() + "/admin/payments?status=invalid"); return;
         }
         try {
             if (new CustomerDAO().findById(customerId) == null) {
                 resp.sendRedirect(req.getContextPath() + "/admin/payments?status=invalid"); return;
             }
-            new PaymentDAO().record(customerId, date, amount, method, req.getParameter("note"));
+            new PaymentDAO().record(customerId, date, amount, method, note);
             resp.sendRedirect(req.getContextPath() + "/admin/payments?status=saved");
         } catch (SQLException e) { throw new ServletException("Unable to record payment", e); }
     }
