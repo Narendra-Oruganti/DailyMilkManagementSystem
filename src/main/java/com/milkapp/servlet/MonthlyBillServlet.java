@@ -45,7 +45,7 @@ public class MonthlyBillServlet extends HttpServlet {
                     out.println("<h2>" + HtmlPage.escape(c.getName()) + " - " + month + "</h2>");
                     out.println("<table class='data-table'><tr><th>Date</th><th>Shift</th><th>Qty (L)</th><th>Fat %</th><th>Rate</th><th>Amount</th></tr>");
                     for (MilkCollection mc : entries) out.println("<tr><td>" + mc.getEntryDate() + "</td><td>" + mc.getShift() + "</td><td>" + mc.getMilkQty() + "</td><td>" + mc.getFat() + "</td><td>" + mc.getRate() + "</td><td>" + mc.getAmount() + "</td></tr>");
-                    out.println("</table><div class='card'><p>Total milk bill: " + billed + "</p><p>Payments received: " + paid + "</p><strong>Balance due: " + balance + "</strong></div>");
+                    out.println("</table><div class='card'><p>Total milk bill: " + billed + "</p><p>Payments received: " + paid + "</p><strong>Monthly net (bill minus payments): " + balance + "</strong></div>");
                 } else out.println("<p>Customer not found.</p>");
             }
             out.println(HtmlPage.footer());
