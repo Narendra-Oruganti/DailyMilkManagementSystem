@@ -41,7 +41,7 @@ public class CustomerHistoryServlet extends HttpServlet {
             out.println("<form method='get' class='inline-form'><input type='month' name='month' value='" + month + "'><button type='submit'>View</button></form><h2>" + month + "</h2>");
             out.println("<table class='data-table'><tr><th>Date</th><th>Shift</th><th>Qty (L)</th><th>Fat %</th><th>Rate</th><th>Amount</th></tr>");
             for (MilkCollection mc : entries) out.println("<tr><td>" + mc.getEntryDate() + "</td><td>" + mc.getShift() + "</td><td>" + mc.getMilkQty() + "</td><td>" + mc.getFat() + "</td><td>" + mc.getRate() + "</td><td>" + mc.getAmount() + "</td></tr>");
-            out.println("</table><div class='card'><p>Total milk bill: " + billed + "</p><p>Payments received: " + paid + "</p><strong>Balance due: " + balance + "</strong></div>");
+            out.println("</table><div class='card'><p>Total milk bill: " + billed + "</p><p>Payments received: " + paid + "</p><strong>Monthly net (bill minus payments): " + balance + "</strong></div>");
             out.println(HtmlPage.footer());
         } catch (SQLException e) { throw new ServletException("Unable to load customer bill history", e); }
     }
