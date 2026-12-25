@@ -8,6 +8,7 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.List;
 import java.security.SecureRandom;
@@ -49,6 +50,11 @@ public class FatRateServlet extends HttpServlet {
         }
     }
 
+    private boolean hasAtMostOneDecimal(String value) {
+        try { return new BigDecimal(value).stripTrailingZeros().scale() <= 1; }
+        catch (NumberFormatException | NullPointerException ex) { return false; }
+    }
+
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession(false);
@@ -58,11 +64,11 @@ public class FatRateServlet extends HttpServlet {
         String action = req.getParameter("action");
         try {
             double fat = Double.parseDouble(req.getParameter("fat"));
-            if (!Double.isFinite(fat) || fat < 0.1 || fat > 20) { resp.sendRedirect(req.getContextPath() + "/admin/fatrates"); return; }
+            if (!Double.isFinite(fat) || fat < 0.1 || fat > 20 || !hasAtMostOneDecimal(req.getParameter("fat"))) { resp.sendRedirect(req.getContextPath() + "/admin/fatrates"); return; }
             FatRateDAO dao = new FatRateDAO();
             if ("save".equals(action)) {
                 double rate = Double.parseDouble(req.getParameter("rate"));
-                if (!Double.isFinite(rate) || rate <= 0 || rate > 100000) { resp.sendRedirect(req.getContextPath() + "/admin/fatrates"); return; }
+                if (!Double.isFinite(rate) || rate <= 0 || rate > 999999.99) { resp.sendRedirect(req.getContextPath() + "/admin/fatrates"); return; }
                 dao.upsert(fat, rate);
             } else if ("delete".equals(action)) {
                 dao.delete(fat);
