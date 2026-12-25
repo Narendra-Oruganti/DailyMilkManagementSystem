@@ -68,6 +68,8 @@ public class FatRateServlet extends HttpServlet {
                 dao.delete(fat);
             }
             resp.sendRedirect(req.getContextPath() + "/admin/fatrates");
+        } catch (NumberFormatException ex) {
+            resp.sendRedirect(req.getContextPath() + "/admin/fatrates");
         } catch (SQLException e) {
             throw new ServletException(e);
         }
