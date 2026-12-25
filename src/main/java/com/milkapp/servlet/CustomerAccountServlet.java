@@ -4,6 +4,7 @@ import com.milkapp.dao.CustomerDAO;
 import com.milkapp.dao.UserDAO;
 import com.milkapp.model.Customer;
 import com.milkapp.model.User;
+import com.milkapp.listener.ActiveSessionRegistry;
 import com.milkapp.util.HtmlPage;
 import com.milkapp.util.PasswordUtil;
 import javax.servlet.ServletException;
@@ -55,7 +56,10 @@ public class CustomerAccountServlet extends HttpServlet {
             User existing = dao.findByCustomerId(customerId);
             if (existing != null) {
                 if (!existing.getUsername().equals(username) && dao.findByUsername(username) != null) { resp.sendRedirect(req.getContextPath() + "/admin/customer-accounts?status=invalid"); return; }
-                dao.updateCustomerCredentials(customerId, username, PasswordUtil.hash(password));
+                if (!dao.updateCustomerCredentials(customerId, username, PasswordUtil.hash(password))) {
+                    resp.sendRedirect(req.getContextPath() + "/admin/customer-accounts?status=invalid"); return;
+                }
+                ActiveSessionRegistry.invalidateUserSessions(existing.getId());
                 resp.sendRedirect(req.getContextPath() + "/admin/customer-accounts?status=saved"); return;
             }
             if (dao.findByUsername(username) != null) { resp.sendRedirect(req.getContextPath() + "/admin/customer-accounts?status=invalid"); return; }
