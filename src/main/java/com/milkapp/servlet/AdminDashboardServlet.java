@@ -29,7 +29,7 @@ public class AdminDashboardServlet extends HttpServlet {
             out.println(HtmlPage.header("Dashboard", "Dashboard", "ADMIN"));
             out.println("<h1>Admin Dashboard</h1>");
             out.println("<div class='card'><p>Total Customers: <strong>" + customerCount + "</strong></p></div>");
-            out.println("<div class='card'><h2>This Month - " + month + "</h2><p>Milk billed: <strong>" + billed + "</strong></p><p>Payments received: <strong>" + received + "</strong></p><p>Net balance: <strong>" + balance + "</strong></p></div>");
+            out.println("<div class='card'><h2>This Month - " + month + "</h2><p>Milk billed: <strong>" + billed + "</strong></p><p>Payments received: <strong>" + received + "</strong></p><p>Monthly net (billed minus payments): <strong>" + balance + "</strong></p></div>");
             out.println("<div class='card'><ul>");
             out.println("<li><a href='" + req.getContextPath() + "/admin/customers'>Manage Customers</a></li>");
             out.println("<li><a href='" + req.getContextPath() + "/admin/fatrates'>Manage Fat Rates</a></li>");
