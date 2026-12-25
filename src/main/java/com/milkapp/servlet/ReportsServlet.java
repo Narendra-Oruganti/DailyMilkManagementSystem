@@ -39,7 +39,7 @@ public class ReportsServlet extends HttpServlet {
             page.append("<div class='card'><h2>Summary - ").append(selected).append("</h2><p>Total milk billed: <strong>").append(totalBilled).append("</strong></p><p>Total payments received: <strong>").append(totalReceived).append("</strong></p><p>Net outstanding: <strong>").append(totalBalance).append("</strong></p></div>");
             page.append("<h2>Customer-wise balances</h2><table class='data-table'><tr><th>Customer ID</th><th>Customer</th><th>Phone</th><th>Milk billed</th><th>Payments</th><th>Balance</th></tr>");
             for (Customer customer : customers) {
-                BigDecimal billed = BigDecimal.valueOf(milkDao.sumAmountByCustomerAndMonth(customer.getCustomerId(), selected));
+                BigDecimal billed = milkDao.sumAmountExactByCustomerAndMonth(customer.getCustomerId(), selected);
                 BigDecimal paid = paymentDao.sumByCustomerAndMonth(customer.getCustomerId(), selected);
                 page.append("<tr><td>").append(customer.getCustomerId()).append("</td><td>").append(HtmlPage.escape(customer.getName())).append("</td><td>").append(HtmlPage.escape(customer.getPhone())).append("</td><td>").append(billed).append("</td><td>").append(paid).append("</td><td>").append(billed.subtract(paid)).append("</td></tr>");
             }
