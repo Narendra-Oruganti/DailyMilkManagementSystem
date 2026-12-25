@@ -23,10 +23,6 @@ public class MilkEntryServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         resp.setContentType("text/html;charset=UTF-8");
-        HttpSession session = req.getSession(false);
-        String expected = session == null ? null : (String) session.getAttribute("milkEntryCsrf");
-        String supplied = req.getParameter("csrf");
-        if (expected == null || supplied == null || !java.security.MessageDigest.isEqual(expected.getBytes(java.nio.charset.StandardCharsets.UTF_8), supplied.getBytes(java.nio.charset.StandardCharsets.UTF_8))) { resp.sendError(HttpServletResponse.SC_FORBIDDEN); return; }
         String customerIdParam = req.getParameter("customerId");
         String q = req.getParameter("q");
         try {
@@ -102,6 +98,10 @@ public class MilkEntryServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session = req.getSession(false);
+        String expected = session == null ? null : (String) session.getAttribute("milkEntryCsrf");
+        String supplied = req.getParameter("csrf");
+        if (expected == null || supplied == null || !java.security.MessageDigest.isEqual(expected.getBytes(java.nio.charset.StandardCharsets.UTF_8), supplied.getBytes(java.nio.charset.StandardCharsets.UTF_8))) { resp.sendError(HttpServletResponse.SC_FORBIDDEN); return; }
         String customerIdParam = req.getParameter("customerId");
         String shift = req.getParameter("shift");
         String quantityParam = req.getParameter("milkQty");
