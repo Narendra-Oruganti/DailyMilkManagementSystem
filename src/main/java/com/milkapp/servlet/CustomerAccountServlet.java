@@ -55,7 +55,7 @@ public class CustomerAccountServlet extends HttpServlet {
             User existing = dao.findByCustomerId(customerId);
             if (existing != null) {
                 if (!existing.getUsername().equals(username) && dao.findByUsername(username) != null) { resp.sendRedirect(req.getContextPath() + "/admin/customer-accounts?status=invalid"); return; }
-                dao.updateCustomerPassword(customerId, PasswordUtil.hash(password));
+                dao.updateCustomerCredentials(customerId, username, PasswordUtil.hash(password));
                 resp.sendRedirect(req.getContextPath() + "/admin/customer-accounts?status=saved"); return;
             }
             if (dao.findByUsername(username) != null) { resp.sendRedirect(req.getContextPath() + "/admin/customer-accounts?status=invalid"); return; }
