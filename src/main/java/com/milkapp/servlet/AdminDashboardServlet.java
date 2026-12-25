@@ -36,6 +36,7 @@ public class AdminDashboardServlet extends HttpServlet {
             out.println("<li><a href='" + req.getContextPath() + "/admin/milk-entry'>Enter Milk Collection</a></li>");
             out.println("<li><a href='" + req.getContextPath() + "/admin/monthly-bill'>View Monthly Bill</a></li>");
             out.println("<li><a href='" + req.getContextPath() + "/admin/payments'>Record / View Payments</a></li>");
+            out.println("<li><a href='" + req.getContextPath() + "/admin/reports'>Financial Reports / CSV Export</a></li>");
             out.println("</ul></div>");
             out.println(HtmlPage.footer());
         } catch (SQLException e) {
