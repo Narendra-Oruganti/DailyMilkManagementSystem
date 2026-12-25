@@ -18,6 +18,7 @@ public class HtmlPage {
         } else if ("CUSTOMER".equals(role)) {
             sb.append(navLink("/MilkCollectionSystem/customer/history", "My Bills", activeNav));
         }
+        sb.append("<a class='nav-link' href='/MilkCollectionSystem/account/password'>Change Password</a>");
         sb.append("<a class='nav-link' href='/MilkCollectionSystem/logout'>Logout</a>");
         sb.append("</div></div><div class='container'>");
         return sb.toString();
