@@ -36,14 +36,14 @@ public class ReportsServlet extends HttpServlet {
             BigDecimal totalBalance = totalBilled.subtract(totalReceived);
             StringBuilder page = new StringBuilder(HtmlPage.header("Financial Reports", "Reports", "ADMIN"));
             page.append("<h1>Financial Reports</h1><form method='get' class='inline-form'><label>Month</label><input type='month' name='month' value='").append(selected).append("'><button type='submit'>Generate</button><button type='submit' name='export' value='csv'>Export CSV</button></form>");
-            page.append("<div class='card'><h2>Summary - ").append(selected).append("</h2><p>Total milk billed: <strong>").append(totalBilled).append("</strong></p><p>Total payments received: <strong>").append(totalReceived).append("</strong></p><p>Net outstanding: <strong>").append(totalBalance).append("</strong></p></div>");
-            page.append("<h2>Customer-wise balances</h2><table class='data-table'><tr><th>Customer ID</th><th>Customer</th><th>Phone</th><th>Milk billed</th><th>Payments</th><th>Balance</th></tr>");
+            page.append("<div class='card'><h2>Summary - ").append(selected).append("</h2><p>Total milk billed: <strong>").append(totalBilled).append("</strong></p><p>Total payments received: <strong>").append(totalReceived).append("</strong></p><p>Monthly net (billed minus payments): <strong>").append(totalBalance).append("</strong></p></div>");
+            page.append("<h2>Customer-wise monthly totals</h2><table class='data-table'><tr><th>Customer ID</th><th>Customer</th><th>Phone</th><th>Milk billed</th><th>Payments</th><th>Monthly net</th></tr>");
             for (Customer customer : customers) {
                 BigDecimal billed = milkDao.sumAmountExactByCustomerAndMonth(customer.getCustomerId(), selected);
                 BigDecimal paid = paymentDao.sumByCustomerAndMonth(customer.getCustomerId(), selected);
                 page.append("<tr><td>").append(customer.getCustomerId()).append("</td><td>").append(HtmlPage.escape(customer.getName())).append("</td><td>").append(HtmlPage.escape(customer.getPhone())).append("</td><td>").append(billed).append("</td><td>").append(paid).append("</td><td>").append(billed.subtract(paid)).append("</td></tr>");
             }
-            page.append("</table><h2>Yearly trend - ").append(selected.getYear()).append("</h2><table class='data-table'><tr><th>Month</th><th>Milk billed</th><th>Payments received</th><th>Net</th></tr>");
+            page.append("</table><h2>Yearly trend - ").append(selected.getYear()).append("</h2><table class='data-table'><tr><th>Month</th><th>Milk billed</th><th>Payments received</th><th>Monthly net</th></tr>");
             for (int m = 1; m <= 12; m++) {
                 YearMonth month = YearMonth.of(selected.getYear(), m);
                 BigDecimal billed = milkDao.sumAllAmountByMonth(month);
@@ -63,7 +63,7 @@ public class ReportsServlet extends HttpServlet {
             resp.setContentType("text/csv;charset=UTF-8");
             resp.setHeader("Content-Disposition", "attachment; filename=milk-financial-report-" + month + ".csv");
             java.io.PrintWriter out = resp.getWriter();
-            out.println("Customer ID,Customer,Phone,Month,Milk Billed,Payments Received,Outstanding");
+            out.println("Customer ID,Customer,Phone,Month,Milk Billed,Payments Received,Monthly Net (Billed - Payments)");
             for (Customer customer : customersDao.findAll()) {
                 BigDecimal billed = milkDao.sumAmountExactByCustomerAndMonth(customer.getCustomerId(), month);
                 BigDecimal paid = paymentDao.sumByCustomerAndMonth(customer.getCustomerId(), month);
