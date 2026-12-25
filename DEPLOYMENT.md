@@ -106,6 +106,8 @@ the console upload path above for the first deploy.
 
 - Enforce HTTPS and secure session cookies at the load balancer/Tomcat layer.
 - Keep RDS private and allow inbound MySQL only from the Beanstalk security group.
+- Rotate any database credentials that were ever committed to Git history; removing them from the current source does not remove historical copies. Use a new least-privilege application password before deployment.
 - Move DB credentials to AWS Secrets Manager and rotate them.
+- The in-memory active-session registry revokes reset customer sessions only on the Tomcat instance handling the reset. For multi-instance/load-balanced deployments, use shared session storage or a distributed revocation mechanism.
 - Configure automated backups and perform a restore test.
 - Add monitoring, alerting, and a rollback procedure before public launch.
