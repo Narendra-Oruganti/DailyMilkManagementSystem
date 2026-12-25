@@ -8,6 +8,7 @@ import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.util.Base64;
@@ -57,7 +58,7 @@ public class PasswordChangeServlet extends HttpServlet {
     }
 
     private boolean strongEnough(String value) {
-        return value != null && value.length() >= 12 && value.length() <= 72
+        return value != null && value.length() >= 12 && value.getBytes(StandardCharsets.UTF_8).length <= 72
                 && value.matches(".*[a-z].*") && value.matches(".*[A-Z].*")
                 && value.matches(".*[0-9].*") && value.matches(".*[^A-Za-z0-9].*");
     }
