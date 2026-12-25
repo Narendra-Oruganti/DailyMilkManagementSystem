@@ -36,6 +36,16 @@ public class UserDAO {
         }
     }
 
+    public boolean updatePasswordHash(int userId, String passwordHash, String currentHash) throws SQLException {
+        String sql = "UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, passwordHash);
+            ps.setInt(2, userId);
+            ps.setString(3, currentHash);
+            return ps.executeUpdate() == 1;
+        }
+    }
+
     public void insert(User u) throws SQLException {
         String sql = "INSERT INTO users (username, password_hash, role, customer_id) VALUES (?, ?, ?, ?)";
         try (Connection con = DBConnection.getConnection();
