@@ -81,12 +81,15 @@ public class CustomerDAO {
         }
     }
 
-    public void delete(int customerId) throws SQLException {
-        String sql = "DELETE FROM customer WHERE customer_id = ?";
+    public boolean delete(int customerId) throws SQLException {
+        String sql = "DELETE FROM customer WHERE customer_id = ? AND NOT EXISTS (SELECT 1 FROM milk_collection WHERE customer_id = ?) AND NOT EXISTS (SELECT 1 FROM payment WHERE customer_id = ?) AND NOT EXISTS (SELECT 1 FROM users WHERE customer_id = ?)";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, customerId);
-            ps.executeUpdate();
+            ps.setInt(2, customerId);
+            ps.setInt(3, customerId);
+            ps.setInt(4, customerId);
+            return ps.executeUpdate() == 1;
         }
     }
 
