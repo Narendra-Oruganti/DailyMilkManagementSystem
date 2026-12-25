@@ -38,8 +38,7 @@ the default `admin` / `admin123` login.
 
 ## 3. Configure DB environment variables
 
-`DBConnection.java` reads `DB_URL`, `DB_USER`, `DB_PASS` from environment
-variables (falling back to `localhost`/`root` for local dev). Do not bake
+`DBConnection.java` requires `DB_URL`, `DB_USER`, and `DB_PASS` from the Tomcat process environment; it has no hardcoded credential fallback. Do not bake
 credentials into the WAR.
 
 `DB_URL` should be:
@@ -97,8 +96,7 @@ the console upload path above for the first deploy.
 3. Add a test customer, enter a morning milk entry, confirm the amount
    calculates correctly against the fat-rate chart.
 4. Pull up that customer's monthly bill and confirm the total matches.
-5. Change the admin password (via a direct SQL update for now — there is
-   no self-service password-change screen in this version).
+5. Change the admin password using the authenticated Change Password page.
 6. Log in as a customer (create a `users` row with `role='CUSTOMER'` and
    a matching `customer_id`) and confirm read-only bill access works and
    that admin routes are not reachable.
@@ -109,7 +107,6 @@ the console upload path above for the first deploy.
   from the Beanstalk environment's security group.
 - Terminate TLS with an Application Load Balancer + ACM certificate in
   front of the Beanstalk environment.
-- Replace SHA-256 password hashing with BCrypt/Argon2 and add a
-  self-service password-change flow.
+- Configure HTTPS, secure session cookies, secrets management and a tested backup/restore procedure before production.
 - Move DB credentials from environment properties to AWS Secrets Manager
   and read them at startup.
