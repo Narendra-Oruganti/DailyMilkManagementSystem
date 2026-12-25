@@ -1,0 +1,27 @@
+name: Java WAR build
+
+on:
+  push:
+    branches: [ main, "upgrade/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java 11
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+          cache: maven
+      - name: Build WAR
+        run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Upload WAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MilkCollectionSystem-war
+          path: target/MilkCollectionSystem.war
