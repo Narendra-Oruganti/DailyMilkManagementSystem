@@ -57,9 +57,9 @@ public class UserDAO {
         return null;
     }
 
-    public boolean updateCustomerPassword(int customerId, String passwordHash) throws SQLException {
-        String sql = "UPDATE users SET password_hash = ? WHERE customer_id = ? AND role = 'CUSTOMER'";
-        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) { ps.setString(1, passwordHash); ps.setInt(2, customerId); return ps.executeUpdate() == 1; }
+    public boolean updateCustomerCredentials(int customerId, String username, String passwordHash) throws SQLException {
+        String sql = "UPDATE users SET username = ?, password_hash = ? WHERE customer_id = ? AND role = 'CUSTOMER'";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) { ps.setString(1, username); ps.setString(2, passwordHash); ps.setInt(3, customerId); return ps.executeUpdate() == 1; }
     }
 
     public void insert(User u) throws SQLException {
