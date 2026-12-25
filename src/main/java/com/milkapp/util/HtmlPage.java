@@ -11,6 +11,7 @@ public class HtmlPage {
         if ("ADMIN".equals(role)) {
             sb.append(navLink("/MilkCollectionSystem/admin/dashboard", "Dashboard", activeNav));
             sb.append(navLink("/MilkCollectionSystem/admin/customers", "Customers", activeNav));
+            sb.append(navLink("/MilkCollectionSystem/admin/customer-accounts", "Customer Accounts", activeNav));
             sb.append(navLink("/MilkCollectionSystem/admin/fatrates", "Fat Rates", activeNav));
             sb.append(navLink("/MilkCollectionSystem/admin/milk-entry", "Milk Entry", activeNav));
             sb.append(navLink("/MilkCollectionSystem/admin/monthly-bill", "Monthly Bill", activeNav));
