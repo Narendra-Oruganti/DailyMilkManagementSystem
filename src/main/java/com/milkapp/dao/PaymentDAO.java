@@ -29,6 +29,18 @@ public class PaymentDAO {
         }
     }
 
+    public java.util.List<String[]> findRecent(int limit) throws SQLException {
+        java.util.List<String[]> rows = new java.util.ArrayList<>();
+        String sql = "SELECT p.payment_id, c.name, p.payment_date, p.amount, p.payment_method, p.reference_note FROM payment p JOIN customer c ON c.customer_id = p.customer_id ORDER BY p.payment_date DESC, p.payment_id DESC LIMIT ?";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, Math.max(1, Math.min(limit, 200)));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) rows.add(new String[]{String.valueOf(rs.getLong("payment_id")), rs.getString("name"), rs.getDate("payment_date").toString(), rs.getBigDecimal("amount").toPlainString(), rs.getString("payment_method"), rs.getString("reference_note")});
+            }
+        }
+        return rows;
+    }
+
     public BigDecimal sumAllByCustomer(int customerId) throws SQLException {
         String sql = "SELECT COALESCE(SUM(amount), 0) AS total FROM payment WHERE customer_id = ?";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
