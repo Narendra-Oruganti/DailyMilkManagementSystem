@@ -12,6 +12,8 @@ import java.io.PrintWriter;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.List;
 
 @WebServlet("/admin/payments")
@@ -23,23 +25,35 @@ public class PaymentServlet extends HttpServlet {
             PrintWriter out = resp.getWriter();
             out.println(HtmlPage.header("Payments", "Payments", "ADMIN"));
             out.println("<h1>Record Customer Payment</h1>");
+            HttpSession session = req.getSession(true);
+            String csrf = (String) session.getAttribute("paymentCsrf");
+            if (csrf == null) { byte[] token = new byte[32]; new SecureRandom().nextBytes(token); csrf = Base64.getUrlEncoder().withoutPadding().encodeToString(token); session.setAttribute("paymentCsrf", csrf); }
             String status = req.getParameter("status");
             if ("saved".equals(status)) out.println("<p class='success' role='status'>Payment recorded successfully.</p>");
             if ("invalid".equals(status)) out.println("<p class='error' role='alert'>Enter a valid customer, positive amount, date and payment method.</p>");
             List<Customer> customers = new CustomerDAO().findAll();
-            out.println("<form method='post' class='card inline-form'>");
+            out.println("<form method='post' class='card inline-form'><input type='hidden' name='csrf' value='" + csrf + "'>");
             out.println("<label>Customer</label><select name='customerId' required><option value=''>Select customer</option>");
             for (Customer c : customers) out.println("<option value='" + c.getCustomerId() + "'>" + HtmlPage.escape(c.getName()) + " (" + c.getCustomerId() + ")</option>");
             out.println("</select><label>Payment date</label><input type='date' name='paymentDate' value='" + LocalDate.now() + "' required>");
             out.println("<label>Amount</label><input type='number' name='amount' min='0.01' max='99999999' step='0.01' required>");
             out.println("<label>Method</label><select name='method' required><option value='CASH'>Cash</option><option value='UPI'>UPI</option><option value='BANK_TRANSFER'>Bank transfer</option></select>");
             out.println("<label>Reference / note</label><input type='text' name='note' maxlength='255'><button type='submit'>Save payment</button></form>");
+            out.println("<h2>Recent Payments</h2><table class='data-table'><tr><th>Receipt #</th><th>Customer</th><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr>");
+            for (String[] row : new PaymentDAO().findRecent(100)) out.println("<tr><td>" + row[0] + "</td><td>" + HtmlPage.escape(row[1]) + "</td><td>" + row[2] + "</td><td>" + row[3] + "</td><td>" + row[4] + "</td><td>" + HtmlPage.escape(row[5]) + "</td></tr>");
+            out.println("</table>");
             out.println(HtmlPage.footer());
         } catch (SQLException e) { throw new ServletException("Unable to load payment screen", e); }
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session = req.getSession(false);
+        String expectedToken = session == null ? null : (String) session.getAttribute("paymentCsrf");
+        String suppliedToken = req.getParameter("csrf");
+        if (expectedToken == null || suppliedToken == null || !java.security.MessageDigest.isEqual(expectedToken.getBytes(java.nio.charset.StandardCharsets.UTF_8), suppliedToken.getBytes(java.nio.charset.StandardCharsets.UTF_8))) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid form token. Reload the payment page and try again."); return;
+        }
         int customerId;
         BigDecimal amount;
         LocalDate date;
