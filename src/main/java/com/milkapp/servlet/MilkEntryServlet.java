@@ -56,24 +56,35 @@ public class MilkEntryServlet extends HttpServlet {
             }
 
             if (customerIdParam != null) {
-                int customerId = Integer.parseInt(customerIdParam);
-                Customer c = customerDao.findById(customerId);
-                if (c != null) {
-                    LocalDate today = LocalDate.now();
-                    List<MilkCollection> todays = new MilkCollectionDAO().findByCustomerAndDate(customerId, today);
-                    double morningQty = 0, morningFat = 0, eveningQty = 0, eveningFat = 0;
-                    for (MilkCollection mc : todays) {
-                        if ("MORNING".equals(mc.getShift())) {
-                            morningQty = mc.getMilkQty();
-                            morningFat = mc.getFat();
-                        } else {
-                            eveningQty = mc.getMilkQty();
-                            eveningFat = mc.getFat();
+                int customerId;
+                try {
+                    customerId = Integer.parseInt(customerIdParam);
+                } catch (NumberFormatException ex) {
+                    customerId = -1;
+                }
+                if (customerId <= 0) {
+                    out.println("<p class='error' role='alert'>Invalid customer selection. Search and select a valid customer.</p>");
+                } else {
+                    Customer c = customerDao.findById(customerId);
+                    if (c != null) {
+                        LocalDate today = LocalDate.now();
+                        List<MilkCollection> todays = new MilkCollectionDAO().findByCustomerAndDate(customerId, today);
+                        double morningQty = 0, morningFat = 0, eveningQty = 0, eveningFat = 0;
+                        for (MilkCollection mc : todays) {
+                            if ("MORNING".equals(mc.getShift())) {
+                                morningQty = mc.getMilkQty();
+                                morningFat = mc.getFat();
+                            } else {
+                                eveningQty = mc.getMilkQty();
+                                eveningFat = mc.getFat();
+                            }
                         }
+                        out.println("<h2>Entry for " + HtmlPage.escape(c.getName()) + " (" + today + ")</h2>");
+                        out.println(entryForm(customerId, "MORNING", morningQty, morningFat, csrf));
+                        out.println(entryForm(customerId, "EVENING", eveningQty, eveningFat, csrf));
+                    } else {
+                        out.println("<p class='error' role='alert'>Customer not found. Search and select a valid customer.</p>");
                     }
-                    out.println("<h2>Entry for " + HtmlPage.escape(c.getName()) + " (" + today + ")</h2>");
-                    out.println(entryForm(customerId, "MORNING", morningQty, morningFat, csrf));
-                    out.println(entryForm(customerId, "EVENING", eveningQty, eveningFat, csrf));
                 }
             }
             out.println(HtmlPage.footer());
