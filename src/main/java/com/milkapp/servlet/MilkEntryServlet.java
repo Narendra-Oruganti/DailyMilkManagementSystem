@@ -11,6 +11,7 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
@@ -93,6 +94,11 @@ public class MilkEntryServlet extends HttpServlet {
         }
     }
 
+    private boolean hasAtMostOneDecimal(String value) {
+        try { return new BigDecimal(value).stripTrailingZeros().scale() <= 1; }
+        catch (NumberFormatException | NullPointerException ex) { return false; }
+    }
+
     private String entryForm(int customerId, String shift, double qty, double fat, String csrf) {
         StringBuilder sb = new StringBuilder();
         sb.append("<form method='post' class='card inline-form'>");
@@ -133,8 +139,8 @@ public class MilkEntryServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/admin/milk-entry?error=invalid");
             return;
         }
-        if (customerId <= 0 || !Double.isFinite(milkQty) || milkQty <= 0
-                || !Double.isFinite(fat) || fat <= 0 || fat > 20) {
+        if (customerId <= 0 || !Double.isFinite(milkQty) || milkQty <= 0 || milkQty > 9999.99
+                || !Double.isFinite(fat) || fat <= 0 || fat > 20 || !hasAtMostOneDecimal(fatParam)) {
             resp.sendRedirect(req.getContextPath() + "/admin/milk-entry?error=invalid");
             return;
         }
@@ -147,7 +153,7 @@ public class MilkEntryServlet extends HttpServlet {
             }
 
             double amount = milkQty * rate;
-            if (!Double.isFinite(amount)) {
+            if (!Double.isFinite(amount) || amount > 99999999.99) {
                 resp.sendRedirect(req.getContextPath() + "/admin/milk-entry?customerId=" + customerId + "&error=invalid");
                 return;
             }
