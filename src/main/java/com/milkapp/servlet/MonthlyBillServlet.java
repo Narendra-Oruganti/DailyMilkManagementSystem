@@ -39,7 +39,7 @@ public class MonthlyBillServlet extends HttpServlet {
                 if (c != null) {
                     MilkCollectionDAO mcDao = new MilkCollectionDAO();
                     List<MilkCollection> entries = mcDao.findByCustomerAndMonth(customerId, month);
-                    BigDecimal billed = BigDecimal.valueOf(mcDao.sumAmountByCustomerAndMonth(customerId, month));
+                    BigDecimal billed = mcDao.sumAmountExactByCustomerAndMonth(customerId, month);
                     BigDecimal paid = new PaymentDAO().sumByCustomerAndMonth(customerId, month);
                     BigDecimal balance = billed.subtract(paid);
                     out.println("<h2>" + HtmlPage.escape(c.getName()) + " - " + month + "</h2>");
