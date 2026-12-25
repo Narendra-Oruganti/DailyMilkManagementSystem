@@ -65,7 +65,7 @@ public class ReportsServlet extends HttpServlet {
             java.io.PrintWriter out = resp.getWriter();
             out.println("Customer ID,Customer,Phone,Month,Milk Billed,Payments Received,Outstanding");
             for (Customer customer : customersDao.findAll()) {
-                BigDecimal billed = BigDecimal.valueOf(milkDao.sumAmountByCustomerAndMonth(customer.getCustomerId(), month));
+                BigDecimal billed = milkDao.sumAmountExactByCustomerAndMonth(customer.getCustomerId(), month);
                 BigDecimal paid = paymentDao.sumByCustomerAndMonth(customer.getCustomerId(), month);
                 out.println(customer.getCustomerId() + "," + csv(customer.getName()) + "," + csv(customer.getPhone()) + "," + month + "," + billed + "," + paid + "," + billed.subtract(paid));
             }
