@@ -17,25 +17,39 @@ public class LoginServlet extends HttpServlet {
         String username = req.getParameter("username");
         String password = req.getParameter("password");
         String ctx = req.getContextPath();
+        if (username == null || username.trim().isEmpty() || password == null || password.isEmpty()) {
+            resp.sendRedirect(ctx + "/index.html?error=1");
+            return;
+        }
         try {
             UserDAO dao = new UserDAO();
-            User user = dao.findByUsername(username);
+            User user = dao.findByUsername(username.trim());
             if (user == null || !PasswordUtil.matches(password, user.getPasswordHash())) {
                 resp.sendRedirect(ctx + "/index.html?error=1");
                 return;
             }
+
+            // Transparently migrate legacy SHA-256 hashes after credentials are verified.
+            if (PasswordUtil.needsRehash(user.getPasswordHash())) {
+                dao.updatePasswordHash(user.getId(), PasswordUtil.hash(password));
+            }
+
             HttpSession session = req.getSession(true);
+            req.changeSessionId();
             session.setAttribute("userId", user.getId());
             session.setAttribute("username", user.getUsername());
             session.setAttribute("role", user.getRole());
             session.setAttribute("customerId", user.getCustomerId());
             if ("ADMIN".equals(user.getRole())) {
                 resp.sendRedirect(ctx + "/admin/dashboard");
-            } else {
+            } else if ("CUSTOMER".equals(user.getRole())) {
                 resp.sendRedirect(ctx + "/customer/history");
+            } else {
+                session.invalidate();
+                resp.sendRedirect(ctx + "/index.html?error=1");
             }
         } catch (SQLException e) {
-            throw new ServletException(e);
+            throw new ServletException("Unable to authenticate user", e);
         }
     }
 }

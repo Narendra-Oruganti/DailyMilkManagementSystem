@@ -4,26 +4,37 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-public class DBConnection {
+/**
+ * Central JDBC connection factory.
+ *
+ * Configure DB_URL, DB_USER and DB_PASS in the Tomcat process environment.
+ * No credentials are stored in source control.
+ */
+public final class DBConnection {
+
+    private DBConnection() {
+        // Utility class
+    }
 
     public static Connection getConnection() throws SQLException {
+        String url = requiredEnv("DB_URL");
+        String username = requiredEnv("DB_USER");
+        String password = requiredEnv("DB_PASS");
 
         try {
-            System.out.println("==================================");
-            System.out.println("Loading MySQL Driver...");
             Class.forName("com.mysql.cj.jdbc.Driver");
-            System.out.println("Driver Loaded Successfully!");
-            System.out.println("==================================");
-        } catch (Exception e) {
-            System.out.println("==================================");
-            e.printStackTrace();
-            System.out.println("==================================");
-            throw new SQLException("MySQL JDBC driver not found", e);
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("MySQL JDBC driver is not available. Check the WAR dependencies.", e);
         }
 
-        return DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/milkapp",
-                "root",
-                "Chinna@0322");
+        return DriverManager.getConnection(url, username, password);
+    }
+
+    private static String requiredEnv(String name) throws SQLException {
+        String value = System.getenv(name);
+        if (value == null || value.trim().isEmpty()) {
+            throw new SQLException("Required database environment variable is not configured: " + name);
+        }
+        return value.trim();
     }
 }

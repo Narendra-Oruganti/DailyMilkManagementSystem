@@ -24,22 +24,21 @@ Elastic Beanstalk environment's security group (add it as a source after
 the environment exists, or add your own IP temporarily to run schema.sql
 from your machine).
 
-## 2. Load the schema
+## 2. Prepare the database safely
 
-From a machine that can reach the RDS endpoint (e.g. your laptop with the
-security group temporarily opened to your IP):
+For a brand-new empty database only, review `database/schema.sql`. It contains DROP TABLE statements and is destructive if run against an existing installation. Never run it as an upgrade on a database containing real records.
 
+For an existing installation, take a verified backup first, then apply the additive payment migration:
+
+```bash
+mysql -h <rds-endpoint> -u <migration-user> -p milkapp < database/migrations/001_create_payment_table.sql
 ```
-mysql -h <rds-endpoint> -u <master-username> -p < database/schema.sql
-```
 
-This creates the `milkapp` database, all tables, seed fat-rate rows, and
-the default `admin` / `admin123` login.
+This creates the payment table if it does not exist and does not drop or rewrite existing customer, user, rate or milk collection records. Verify the new table and foreign key after migration. Use a least-privilege migration account and a separate least-privilege application account; do not run the application as the RDS master user.
 
 ## 3. Configure DB environment variables
 
-`DBConnection.java` reads `DB_URL`, `DB_USER`, `DB_PASS` from environment
-variables (falling back to `localhost`/`root` for local dev). Do not bake
+`DBConnection.java` requires `DB_URL`, `DB_USER`, and `DB_PASS` from the Tomcat process environment; it has no hardcoded credential fallback. Do not bake
 credentials into the WAR.
 
 `DB_URL` should be:
@@ -92,24 +91,23 @@ the console upload path above for the first deploy.
 
 ## 6. Post-deploy checklist
 
-1. Visit `http://<eb-environment-url>/MilkCollectionSystem/index.html`.
-2. Log in as `admin` / `admin123`.
-3. Add a test customer, enter a morning milk entry, confirm the amount
+1. Confirm HTTPS is enabled, the RDS instance is not publicly accessible, and only the application security group can connect to port 3306.
+2. Visit `http://<eb-environment-url>/MilkCollectionSystem/index.html`.
+3. For a fresh installation only, log in as `admin` / `admin123` and immediately change the password. For an upgraded installation, use the existing admin credentials.
+4. Add a test customer, enter a morning milk entry, confirm the amount
    calculates correctly against the fat-rate chart.
-4. Pull up that customer's monthly bill and confirm the total matches.
-5. Change the admin password (via a direct SQL update for now — there is
-   no self-service password-change screen in this version).
-6. Log in as a customer (create a `users` row with `role='CUSTOMER'` and
+5. Pull up that customer's monthly bill and confirm the total matches.
+6. Change the admin password using the authenticated Change Password page.
+7. Log in as a customer (create a `users` row with `role='CUSTOMER'` and
    a matching `customer_id`) and confirm read-only bill access works and
    that admin routes are not reachable.
 
-## 7. Future-scope hardening (not implemented in this version)
+## 7. Production hardening still required
 
-- Put RDS in a private subnet with no public accessibility; access it only
-  from the Beanstalk environment's security group.
-- Terminate TLS with an Application Load Balancer + ACM certificate in
-  front of the Beanstalk environment.
-- Replace SHA-256 password hashing with BCrypt/Argon2 and add a
-  self-service password-change flow.
-- Move DB credentials from environment properties to AWS Secrets Manager
-  and read them at startup.
+- Enforce HTTPS and secure session cookies at the load balancer/Tomcat layer.
+- Keep RDS private and allow inbound MySQL only from the Beanstalk security group.
+- Rotate any database credentials that were ever committed to Git history; removing them from the current source does not remove historical copies. Use a new least-privilege application password before deployment.
+- Move DB credentials to AWS Secrets Manager and rotate them.
+- The in-memory active-session registry revokes reset customer sessions only on the Tomcat instance handling the reset. For multi-instance/load-balanced deployments, use shared session storage or a distributed revocation mechanism.
+- Configure automated backups and perform a restore test.
+- Add monitoring, alerting, and a rollback procedure before public launch.

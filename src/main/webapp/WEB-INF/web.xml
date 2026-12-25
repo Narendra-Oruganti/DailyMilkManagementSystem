@@ -26,5 +26,9 @@
         <filter-name>AuthFilter</filter-name>
         <url-pattern>/customer/*</url-pattern>
     </filter-mapping>
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/account/*</url-pattern>
+    </filter-mapping>
 
 </web-app>

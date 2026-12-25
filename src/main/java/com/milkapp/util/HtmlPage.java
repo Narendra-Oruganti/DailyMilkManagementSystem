@@ -11,12 +11,16 @@ public class HtmlPage {
         if ("ADMIN".equals(role)) {
             sb.append(navLink("/MilkCollectionSystem/admin/dashboard", "Dashboard", activeNav));
             sb.append(navLink("/MilkCollectionSystem/admin/customers", "Customers", activeNav));
+            sb.append(navLink("/MilkCollectionSystem/admin/customer-accounts", "Customer Accounts", activeNav));
             sb.append(navLink("/MilkCollectionSystem/admin/fatrates", "Fat Rates", activeNav));
             sb.append(navLink("/MilkCollectionSystem/admin/milk-entry", "Milk Entry", activeNav));
             sb.append(navLink("/MilkCollectionSystem/admin/monthly-bill", "Monthly Bill", activeNav));
+            sb.append(navLink("/MilkCollectionSystem/admin/payments", "Payments", activeNav));
+            sb.append(navLink("/MilkCollectionSystem/admin/reports", "Reports", activeNav));
         } else if ("CUSTOMER".equals(role)) {
             sb.append(navLink("/MilkCollectionSystem/customer/history", "My Bills", activeNav));
         }
+        sb.append("<a class='nav-link' href='/MilkCollectionSystem/account/password'>Change Password</a>");
         sb.append("<a class='nav-link' href='/MilkCollectionSystem/logout'>Logout</a>");
         sb.append("</div></div><div class='container'>");
         return sb.toString();

@@ -53,7 +53,7 @@ by each DAO method. Core tables: `customer`, `fat_rate`, `users`,
 `milk_collection` (unique per customer/date/shift, so re-entering a shift
 updates rather than duplicates).
 
-Default seeded login: `admin` / `admin123` (change after first login).
+Default seeded login for a brand-new installation only: `admin` / `admin123`. The first successful login upgrades the legacy SHA-256 hash to BCrypt. Change this password immediately. Existing installations retain their current users and passwords; do not re-run the destructive fresh-install schema script.
 
 ## Building
 
@@ -65,21 +65,19 @@ Produces `target/MilkCollectionSystem.war`.
 
 ## Running locally
 
-1. Create the database: `mysql -u root -p < database/schema.sql`
-2. Set `DB_URL`, `DB_USER`, `DB_PASS` environment variables (see
-   `DBConnection.java`; falls back to `localhost` defaults if unset)
-3. Deploy the WAR to a local Tomcat 9, or run via `mvn tomcat7:run` with
-   the Tomcat Maven plugin
-4. Visit `/MilkCollectionSystem/index.html`
+For a brand-new database only, review and run `database/schema.sql`. **It contains DROP TABLE statements and must never be re-run against an existing database.** For an existing installation, take a verified backup and apply only reviewed additive scripts from `database/migrations/`; the payment feature requires `001_create_payment_table.sql`. The migration creates a new table and does not drop or rewrite existing records.
+
+Set the required `DB_URL`, `DB_USER`, and `DB_PASS` environment variables in the Tomcat process before starting Tomcat. The application intentionally fails closed if any are missing. Deploy the WAR to Tomcat 9 and visit `/MilkCollectionSystem/index.html`.
+
+The application includes BCrypt password hashing with legacy SHA-256 upgrade, password change, CSRF checks on customer/milk/payment forms, payment receipts, monthly customer balances, financial reports and CSV export.
 
 ## Deploying to AWS
 
 See `DEPLOYMENT.md` for the full Elastic Beanstalk deployment guide.
 
-## Known limitations / future scope
+## Known limitations / production checklist
 
-- Passwords are hashed with SHA-256 for simplicity; a production system
-  should use BCrypt/Argon2 with per-user salt.
-- No HTTPS termination configured (would sit at the ALB/CloudFront layer).
-- No pagination on customer/entry lists — fine at ~500 customers, would
-  need it at larger scale.
+- Configure HTTPS at the load balancer and secure cookies before public production use.
+- Configure backups and test database restore before applying migrations.
+- Add pagination and operational monitoring before scaling beyond the current expected customer count.
+- Configure a supported password reset process; never send or store plaintext passwords.
