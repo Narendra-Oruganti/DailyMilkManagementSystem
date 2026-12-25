@@ -27,6 +27,12 @@ public class MilkEntryServlet extends HttpServlet {
             PrintWriter out = resp.getWriter();
             out.println(HtmlPage.header("Milk Entry", "Milk Entry", "ADMIN"));
             out.println("<h1>Milk Collection Entry</h1>");
+            String error = req.getParameter("error");
+            if ("invalid".equals(error)) {
+                out.println("<p class='error' role='alert'>Enter a valid positive quantity, valid fat percentage, and a supported shift.</p>");
+            } else if ("rate".equals(error)) {
+                out.println("<p class='error' role='alert'>No milk rate is configured for that fat percentage. Configure the rate before saving this entry.</p>");
+            }
             out.println("<form method='get' class='inline-form'>");
             out.println("<input type='text' name='q' placeholder='Search customer by name or phone' value='" + HtmlPage.escape(q) + "'>");
             out.println("<button type='submit'>Search</button>");
@@ -77,8 +83,8 @@ public class MilkEntryServlet extends HttpServlet {
         sb.append("<input type='hidden' name='customerId' value='").append(customerId).append("'>");
         sb.append("<input type='hidden' name='shift' value='").append(shift).append("'>");
         sb.append("<label>").append(shift).append("</label>");
-        sb.append("<input type='number' step='0.01' name='milkQty' placeholder='Milk Qty (L)' value='").append(qty == 0 ? "" : qty).append("' required>");
-        sb.append("<input type='number' step='0.1' name='fat' placeholder='Fat %' value='").append(fat == 0 ? "" : fat).append("' required>");
+        sb.append("<input type='number' min='0.01' step='0.01' name='milkQty' placeholder='Milk Qty (L)' value='").append(qty == 0 ? "" : qty).append("' required>");
+        sb.append("<input type='number' min='0.1' max='20' step='0.1' name='fat' placeholder='Fat %' value='").append(fat == 0 ? "" : fat).append("' required>");
         sb.append("<button type='submit'>Save ").append(shift).append("</button>");
         sb.append("</form>");
         return sb.toString();
@@ -86,17 +92,44 @@ public class MilkEntryServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        try {
-            int customerId = Integer.parseInt(req.getParameter("customerId"));
-            String shift = req.getParameter("shift");
-            double milkQty = Double.parseDouble(req.getParameter("milkQty"));
-            double fat = Double.parseDouble(req.getParameter("fat"));
+        String customerIdParam = req.getParameter("customerId");
+        String shift = req.getParameter("shift");
+        String quantityParam = req.getParameter("milkQty");
+        String fatParam = req.getParameter("fat");
 
+        final int customerId;
+        final double milkQty;
+        final double fat;
+        if (!"MORNING".equals(shift) && !"EVENING".equals(shift)) {
+            resp.sendRedirect(req.getContextPath() + "/admin/milk-entry?error=invalid");
+            return;
+        }
+        try {
+            customerId = Integer.parseInt(customerIdParam);
+            milkQty = Double.parseDouble(quantityParam);
+            fat = Double.parseDouble(fatParam);
+        } catch (NumberFormatException | NullPointerException ex) {
+            resp.sendRedirect(req.getContextPath() + "/admin/milk-entry?error=invalid");
+            return;
+        }
+        if (customerId <= 0 || !Double.isFinite(milkQty) || milkQty <= 0
+                || !Double.isFinite(fat) || fat <= 0 || fat > 20) {
+            resp.sendRedirect(req.getContextPath() + "/admin/milk-entry?error=invalid");
+            return;
+        }
+
+        try {
             Double rate = new FatRateDAO().findRateByFat(fat);
-            if (rate == null) {
-                rate = 0.0;
+            if (rate == null || !Double.isFinite(rate) || rate <= 0) {
+                resp.sendRedirect(req.getContextPath() + "/admin/milk-entry?customerId=" + customerId + "&error=rate");
+                return;
             }
+
             double amount = milkQty * rate;
+            if (!Double.isFinite(amount)) {
+                resp.sendRedirect(req.getContextPath() + "/admin/milk-entry?customerId=" + customerId + "&error=invalid");
+                return;
+            }
 
             MilkCollection mc = new MilkCollection();
             mc.setCustomerId(customerId);
@@ -110,7 +143,7 @@ public class MilkEntryServlet extends HttpServlet {
 
             resp.sendRedirect(req.getContextPath() + "/admin/milk-entry?customerId=" + customerId);
         } catch (SQLException e) {
-            throw new ServletException(e);
+            throw new ServletException("Unable to save milk collection entry", e);
         }
     }
 }
