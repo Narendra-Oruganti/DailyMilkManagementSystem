@@ -53,7 +53,7 @@ by each DAO method. Core tables: `customer`, `fat_rate`, `users`,
 `milk_collection` (unique per customer/date/shift, so re-entering a shift
 updates rather than duplicates).
 
-Default seeded login: `admin` / `admin123` (change after first login).
+Default seeded login for a fresh installation: `admin` / `admin123`. The first successful login transparently upgrades the legacy SHA-256 hash to BCrypt. Change the default password immediately after first login.
 
 ## Building
 
@@ -66,8 +66,7 @@ Produces `target/MilkCollectionSystem.war`.
 ## Running locally
 
 1. Create the database: `mysql -u root -p < database/schema.sql`
-2. Set `DB_URL`, `DB_USER`, `DB_PASS` environment variables (see
-   `DBConnection.java`; falls back to `localhost` defaults if unset)
+2. Set the required `DB_URL`, `DB_USER`, and `DB_PASS` environment variables in the Tomcat process before starting Tomcat. The application intentionally fails closed if any are missing.
 3. Deploy the WAR to a local Tomcat 9, or run via `mvn tomcat7:run` with
    the Tomcat Maven plugin
 4. Visit `/MilkCollectionSystem/index.html`
