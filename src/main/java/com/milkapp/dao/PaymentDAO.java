@@ -29,6 +29,17 @@ public class PaymentDAO {
         }
     }
 
+    public String[] findById(long paymentId) throws SQLException {
+        String sql = "SELECT p.payment_id, c.name, c.phone, p.payment_date, p.amount, p.payment_method, p.reference_note FROM payment p JOIN customer c ON c.customer_id = p.customer_id WHERE p.payment_id = ?";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, paymentId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return new String[]{String.valueOf(rs.getLong("payment_id")), rs.getString("name"), rs.getString("phone"), rs.getDate("payment_date").toString(), rs.getBigDecimal("amount").toPlainString(), rs.getString("payment_method"), rs.getString("reference_note")};
+            }
+        }
+        return null;
+    }
+
     public java.util.List<String[]> findRecent(int limit) throws SQLException {
         java.util.List<String[]> rows = new java.util.ArrayList<>();
         String sql = "SELECT p.payment_id, c.name, p.payment_date, p.amount, p.payment_method, p.reference_note FROM payment p JOIN customer c ON c.customer_id = p.customer_id ORDER BY p.payment_date DESC, p.payment_id DESC LIMIT ?";
