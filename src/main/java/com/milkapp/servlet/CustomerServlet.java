@@ -77,7 +77,9 @@ public class CustomerServlet extends HttpServlet {
                 c.setName(name.trim()); c.setPhone(phone.trim()); c.setVillage(village.trim());
                 dao.insert(c);
             } else if ("delete".equals(action)) {
-                int id = Integer.parseInt(req.getParameter("customerId"));
+                int id;
+                try { id = Integer.parseInt(req.getParameter("customerId")); }
+                catch (NumberFormatException | NullPointerException ex) { resp.sendRedirect(req.getContextPath() + "/admin/customers?status=invalid"); return; }
                 if (id <= 0 || !dao.delete(id)) { resp.sendRedirect(req.getContextPath() + "/admin/customers?status=invalid"); return; }
             }
             resp.sendRedirect(req.getContextPath() + "/admin/customers");
