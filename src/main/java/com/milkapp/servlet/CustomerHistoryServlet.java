@@ -34,7 +34,7 @@ public class CustomerHistoryServlet extends HttpServlet {
             Customer customer = new CustomerDAO().findById(customerId);
             MilkCollectionDAO mcDao = new MilkCollectionDAO();
             List<MilkCollection> entries = mcDao.findByCustomerAndMonth(customerId, month);
-            BigDecimal billed = BigDecimal.valueOf(mcDao.sumAmountByCustomerAndMonth(customerId, month));
+            BigDecimal billed = mcDao.sumAmountExactByCustomerAndMonth(customerId, month);
             BigDecimal paid = new PaymentDAO().sumByCustomerAndMonth(customerId, month);
             BigDecimal balance = billed.subtract(paid);
             out.println("<h1>My Bill" + (customer != null ? " - " + HtmlPage.escape(customer.getName()) : "") + "</h1>");
