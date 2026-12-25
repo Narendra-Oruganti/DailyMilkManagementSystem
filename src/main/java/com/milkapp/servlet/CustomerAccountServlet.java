@@ -11,6 +11,7 @@ import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.util.Base64;
@@ -69,5 +70,5 @@ public class CustomerAccountServlet extends HttpServlet {
         catch (SQLException e) { throw new ServletException("Unable to save customer account", e); }
     }
 
-    private boolean strongEnough(String p) { return p != null && p.length() >= 12 && p.length() <= 72 && p.matches(".*[a-z].*") && p.matches(".*[A-Z].*") && p.matches(".*[0-9].*") && p.matches(".*[^A-Za-z0-9].*"); }
+    private boolean strongEnough(String p) { return p != null && p.length() >= 12 && p.getBytes(StandardCharsets.UTF_8).length <= 72 && p.matches(".*[a-z].*") && p.matches(".*[A-Z].*") && p.matches(".*[0-9].*") && p.matches(".*[^A-Za-z0-9].*"); }
 }
