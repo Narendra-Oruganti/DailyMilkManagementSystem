@@ -14,6 +14,7 @@ public class HtmlPage {
             sb.append(navLink("/MilkCollectionSystem/admin/fatrates", "Fat Rates", activeNav));
             sb.append(navLink("/MilkCollectionSystem/admin/milk-entry", "Milk Entry", activeNav));
             sb.append(navLink("/MilkCollectionSystem/admin/monthly-bill", "Monthly Bill", activeNav));
+            sb.append(navLink("/MilkCollectionSystem/admin/payments", "Payments", activeNav));
         } else if ("CUSTOMER".equals(role)) {
             sb.append(navLink("/MilkCollectionSystem/customer/history", "My Bills", activeNav));
         }
