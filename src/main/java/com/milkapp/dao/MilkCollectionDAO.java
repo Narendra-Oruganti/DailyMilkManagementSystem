@@ -83,6 +83,16 @@ public class MilkCollectionDAO {
         return 0.0;
     }
 
+    public BigDecimal sumAmountExactByCustomerAndMonth(int customerId, YearMonth month) throws SQLException {
+        String sql = "SELECT COALESCE(SUM(amount), 0) AS total FROM milk_collection WHERE customer_id = ? AND entry_date >= ? AND entry_date < ?";
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, customerId);
+            ps.setDate(2, Date.valueOf(month.atDay(1)));
+            ps.setDate(3, Date.valueOf(month.plusMonths(1).atDay(1)));
+            try (ResultSet rs = ps.executeQuery()) { rs.next(); return rs.getBigDecimal("total"); }
+        }
+    }
+
     public BigDecimal sumAllAmountByMonth(YearMonth month) throws SQLException {
         String sql = "SELECT COALESCE(SUM(amount), 0) AS total FROM milk_collection WHERE entry_date >= ? AND entry_date < ?";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
