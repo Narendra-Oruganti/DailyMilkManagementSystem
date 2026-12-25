@@ -14,6 +14,8 @@ import java.io.PrintWriter;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
+import java.security.SecureRandom;
+import java.util.Base64;
 
 @WebServlet("/admin/milk-entry")
 public class MilkEntryServlet extends HttpServlet {
@@ -21,11 +23,18 @@ public class MilkEntryServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         resp.setContentType("text/html;charset=UTF-8");
+        HttpSession session = req.getSession(false);
+        String expected = session == null ? null : (String) session.getAttribute("milkEntryCsrf");
+        String supplied = req.getParameter("csrf");
+        if (expected == null || supplied == null || !java.security.MessageDigest.isEqual(expected.getBytes(java.nio.charset.StandardCharsets.UTF_8), supplied.getBytes(java.nio.charset.StandardCharsets.UTF_8))) { resp.sendError(HttpServletResponse.SC_FORBIDDEN); return; }
         String customerIdParam = req.getParameter("customerId");
         String q = req.getParameter("q");
         try {
             PrintWriter out = resp.getWriter();
             out.println(HtmlPage.header("Milk Entry", "Milk Entry", "ADMIN"));
+            HttpSession session = req.getSession(true);
+            String csrf = (String) session.getAttribute("milkEntryCsrf");
+            if (csrf == null) { byte[] token = new byte[32]; new SecureRandom().nextBytes(token); csrf = Base64.getUrlEncoder().withoutPadding().encodeToString(token); session.setAttribute("milkEntryCsrf", csrf); }
             out.println("<h1>Milk Collection Entry</h1>");
             String error = req.getParameter("error");
             if ("invalid".equals(error)) {
@@ -67,8 +76,8 @@ public class MilkEntryServlet extends HttpServlet {
                         }
                     }
                     out.println("<h2>Entry for " + HtmlPage.escape(c.getName()) + " (" + today + ")</h2>");
-                    out.println(entryForm(customerId, "MORNING", morningQty, morningFat));
-                    out.println(entryForm(customerId, "EVENING", eveningQty, eveningFat));
+                    out.println(entryForm(customerId, "MORNING", morningQty, morningFat, csrf));
+                    out.println(entryForm(customerId, "EVENING", eveningQty, eveningFat, csrf));
                 }
             }
             out.println(HtmlPage.footer());
@@ -77,9 +86,10 @@ public class MilkEntryServlet extends HttpServlet {
         }
     }
 
-    private String entryForm(int customerId, String shift, double qty, double fat) {
+    private String entryForm(int customerId, String shift, double qty, double fat, String csrf) {
         StringBuilder sb = new StringBuilder();
         sb.append("<form method='post' class='card inline-form'>");
+        sb.append("<input type='hidden' name='csrf' value='").append(csrf).append("'>");
         sb.append("<input type='hidden' name='customerId' value='").append(customerId).append("'>");
         sb.append("<input type='hidden' name='shift' value='").append(shift).append("'>");
         sb.append("<label>").append(shift).append("</label>");
