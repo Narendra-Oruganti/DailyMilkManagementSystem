@@ -21,6 +21,13 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- BCrypt password hashing for secure password storage -->
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>0.4</version>
+        </dependency>
+
         <!-- MySQL JDBC driver -->
         <dependency>
             <groupId>com.mysql</groupId>
