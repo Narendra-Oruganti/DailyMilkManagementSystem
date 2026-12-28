@@ -1,5 +1,6 @@
 pipeline {
     agent { label 'milkapp-windows' }
+    tools { maven 'MilkApp-Maven' }
     options {
         disableConcurrentBuilds()
         skipDefaultCheckout(true)
@@ -19,6 +20,8 @@ pipeline {
         }
         stage('Build and test') {
             steps {
+                bat 'mvn --version'
+                bat 'python --version'
                 bat 'python -m unittest discover -s ci'
                 bat 'mvn -B -ntp -Dmaven.test.failure.ignore=false -DfailIfNoTests=true clean verify'
             }
