@@ -1,0 +1,38 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["elasticbeanstalk:DescribeEnvironments", "elasticbeanstalk:DescribeApplicationVersions"],
+      "Resource": "*",
+      "Condition": {"StringEquals": {"aws:RequestedRegion": "ap-southeast-2"}}
+    },
+    {
+      "Effect": "Allow",
+      "Action": "elasticbeanstalk:CreateApplicationVersion",
+      "Resource": [
+        "arn:aws:elasticbeanstalk:ap-southeast-2:ACCOUNT_ID:application/MilkCollectionSystem",
+        "arn:aws:elasticbeanstalk:ap-southeast-2:ACCOUNT_ID:applicationversion/MilkCollectionSystem/milkapp-*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": "elasticbeanstalk:UpdateEnvironment",
+      "Resource": "arn:aws:elasticbeanstalk:ap-southeast-2:ACCOUNT_ID:environment/MilkCollectionSystem/milkapp-green",
+      "Condition": {"ArnLike": {"elasticbeanstalk:FromApplicationVersion": "arn:aws:elasticbeanstalk:ap-southeast-2:ACCOUNT_ID:applicationversion/MilkCollectionSystem/milkapp-*"}}
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:aws:s3:::elasticbeanstalk-ap-southeast-2-ACCOUNT_ID/milkapp/milkapp-v2-20261228.zip",
+        "arn:aws:s3:::elasticbeanstalk-ap-southeast-2-ACCOUNT_ID/milkapp/jenkins/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::elasticbeanstalk-ap-southeast-2-ACCOUNT_ID/milkapp/jenkins/*"
+    }
+  ]
+}

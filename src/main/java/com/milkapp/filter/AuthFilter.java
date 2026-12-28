@@ -13,7 +13,7 @@ public class AuthFilter implements Filter {
         HttpServletRequest request = (HttpServletRequest) req;
         HttpServletResponse response = (HttpServletResponse) res;
         HttpSession session = request.getSession(false);
-        String path = request.getRequestURI();
+        String path = request.getServletPath();
         response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
         response.setHeader("Pragma", "no-cache");
         response.setHeader("X-Content-Type-Options", "nosniff");
@@ -27,16 +27,20 @@ public class AuthFilter implements Filter {
 
         String role = (String) session.getAttribute("role");
 
-        if (path.contains("/admin/") && !"ADMIN".equals(role)) {
-            response.sendRedirect(request.getContextPath() + "/index.html");
+        if (!canAccess(path, role)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
-
-        if (path.contains("/customer/") && !"CUSTOMER".equals(role)) {
-            response.sendRedirect(request.getContextPath() + "/index.html");
-            return;
-        }
-
         chain.doFilter(req, res);
     }
+
+    // Match Tomcat's mapped servlet path, independent of the context and URL parameters.
+    static boolean canAccess(String path, String role) {
+        if (path == null) return false;
+        if (path.startsWith("/admin/")) return "ADMIN".equals(role);
+        if (path.startsWith("/customer/")) return "CUSTOMER".equals(role);
+        return path.startsWith("/account/") &&
+                ("ADMIN".equals(role) || "CUSTOMER".equals(role));
+    }
 }
+
