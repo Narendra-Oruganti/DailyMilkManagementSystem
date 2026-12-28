@@ -74,15 +74,28 @@ def bundle(base, war, output):
             raise RuntimeError("Deployment ZIP failed integrity check")
 
 
-def wait_for_release(label):
-    for _ in range(60):
-        status = version(label).get("Status")
-        if status == "PROCESSED":
+def register(label, bucket, key, output):
+    # Validate the uploaded bytes using the same credentials used for deployment.
+    copy = output.with_suffix(".download.zip")
+    aws("s3api", "get-object", "--bucket", bucket, "--key", key, str(copy))
+    if copy.read_bytes() != output.read_bytes():
+        raise RuntimeError("S3 release differs from the verified local ZIP")
+    # This allowlisted bundle contains neither env.yaml nor .ebextensions.
+    # Beanstalk validates the S3 source at deployment time.
+    eb("create-application-version", "--application-name", APP, "--version-label", label,
+       "--source-bundle", f"S3Bucket={bucket},S3Key={key}", "--no-process")
+    for _ in range(12):
+        info = version(label)
+        status = str(info.get("Status", "")).upper()
+        if info.get("SourceBundle") != {"S3Bucket": bucket, "S3Key": key}:
+            raise RuntimeError("Unexpected Beanstalk source for " + label)
+        if status in ("UNPROCESSED", "PROCESSED"):
+            print("Registered", label, status, flush=True)
             return
-        if status == "FAILED":
-            raise RuntimeError("Beanstalk could not process " + label)
+        if status != "PROCESSING":
+            raise RuntimeError(f"Unexpected status for {label}: {status}")
         time.sleep(5)
-    raise TimeoutError("Version processing timed out")
+    raise TimeoutError("Version registration timed out")
 
 
 def healthy(info):
@@ -158,9 +171,7 @@ def main():
     bundle(source, Path("target") / WAR, output)
     key = f"milkapp/jenkins/{label}.zip"
     aws("s3api", "put-object", "--bucket", bucket, "--key", key, "--body", str(output))
-    eb("create-application-version", "--application-name", APP, "--version-label", label,
-       "--source-bundle", f"S3Bucket={bucket},S3Key={key}", "--process")
-    wait_for_release(label)
+    register(label, bucket, key, output)
     deploy(label, previous)
     print("Verified Green HTTPS and version", label)
 

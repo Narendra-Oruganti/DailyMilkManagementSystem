@@ -37,10 +37,31 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             d.bundle(self.base, self.war, self.out)
 
+    def register(self, status, key="release", data=b"zip"):
+        self.out.write_bytes(b"zip")
+        def download(*args):
+            Path(args[-1]).write_bytes(data)
+        info = {"Status": status, "SourceBundle": {"S3Bucket": "bucket", "S3Key": key}}
+        with patch.object(d, "aws", side_effect=download), patch.object(d, "eb") as eb, patch.object(d, "version", return_value=info):
+            d.register("v3", "bucket", "release", self.out)
+            self.assertIn("--no-process", eb.call_args.args)
+
+    def test_s3_registration(self):
+        self.register("UNPROCESSED")
+        self.register("Processed")
+
     def test_failed_processing(self):
-        with patch.object(d, "version", return_value={"Status": "FAILED"}):
+        for status in ("FAILED", "Unknown", None):
             with self.assertRaises(RuntimeError):
-                d.wait_for_release("v3")
+                self.register(status)
+
+    def test_wrong_source(self):
+        with self.assertRaisesRegex(RuntimeError, "Unexpected Beanstalk source"):
+            self.register("UNPROCESSED", key="other")
+
+    def test_wrong_bytes(self):
+        with self.assertRaisesRegex(RuntimeError, "differs"):
+            self.register("UNPROCESSED", data=b"wrong")
 
     def test_release(self):
         with patch.object(d, "state", return_value=self.info("old")), patch.object(d, "switch") as switch, patch.object(d, "wait_live") as verify:
